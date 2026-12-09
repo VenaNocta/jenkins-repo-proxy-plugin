@@ -35,6 +35,7 @@ import org.kohsuke.stapler.QueryParameter;
 import org.kohsuke.stapler.StaplerRequest2;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
+import edu.umd.cs.findbugs.annotations.Nullable;
 import hudson.Extension;
 import hudson.model.Item;
 import hudson.model.Run;
@@ -152,9 +153,13 @@ public class GlobalBomIndexConfiguration extends GlobalConfiguration {
 
 		private static final long serialVersionUID = 1L;
 
+		public IdRef(@Nullable final UUID uuidValue) {
+			super(uuidValue);
+		}
+
 		@DataBoundConstructor
-		public IdRef() {
-			super();
+		public IdRef(@Nullable final String uuid) {
+			super(uuid);
 		}
 
 		@Extension

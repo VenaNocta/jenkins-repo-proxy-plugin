@@ -131,19 +131,19 @@ public class RepoProxyFolderProperty extends AbstractFolderProperty<AbstractFold
 	public static class FolderProxyNameResolver implements ProxyNameResolver {
 
 		@Override
-		public Optional<UUID> resolveName(final Item item, @Nullable final String name) {
+		public Value resolveName(final Item item, @Nullable final String name) {
 			if (item instanceof AbstractFolder) {
 				final AbstractFolder<?> folder = (AbstractFolder<?>) item;
 				final RepoProxyFolderProperty cnf = folder.getProperties()
 						.get(RepoProxyFolderProperty.class);
 				if (cnf == null)
-					return null;
+					return Value.unresolved();
 
 				if (name == null) {
 					// there's no default proxy config!
 					if (cnf.getInheritNameMappings())
-						return /* inherited = */ null;
-					return Optional.ofNullable(null);
+						return /* inherited = */ Value.unresolved();
+					return Value.resolved(null);
 				}
 				final Optional<UUID> selected = cnf.getNameMappings()
 						.stream()
@@ -152,10 +152,10 @@ public class RepoProxyFolderProperty extends AbstractFolderProperty<AbstractFold
 						.map(RefUUID::getUuid)
 						.findFirst();
 				if (selected.isEmpty() && cnf.getInheritNameMappings())
-					return /* inherited = */ null;
-				return selected;
+					return /* inherited = */ Value.unresolved();
+				return Value.resolvedOf(selected);
 			}
-			return null;
+			return Value.unresolved();
 		}
 
 		@Override

@@ -28,12 +28,11 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.jenkinsci.Symbol;
-import org.jenkinsci.plugins.artifact.lifecycle.config.AGlobalNameResolver;
 import org.jenkinsci.plugins.artifact.lifecycle.ui.GlobalArtifactLifecycleConfigLink.ArtifactLifecycleCategory;
+import org.jenkinsci.plugins.identifieddata.api.AGlobalNameResolver;
 import org.jenkinsci.plugins.identifieddata.api.IdentifiedByUUID;
 import org.jenkinsci.plugins.identifieddata.api.IdentifierUtils;
 import org.jenkinsci.plugins.identifieddata.api.NameResolver;
-import org.jenkinsci.plugins.identifieddata.api.NamedRefUUID;
 import org.jenkinsci.plugins.identifieddata.api.ReferenceableByName;
 import org.kohsuke.stapler.DataBoundSetter;
 import org.kohsuke.stapler.StaplerRequest2;

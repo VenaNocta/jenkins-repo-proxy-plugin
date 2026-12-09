@@ -44,6 +44,8 @@ import net.runeduniverse.lib.utils.net.api.IpAddress;
 
 public class MvnProxyBootstrapper extends AProxyBootstrapper implements Action {
 
+	private static final long serialVersionUID = 1L;
+
 	protected final Map<String, MvnProxyConfig> instConfigs;
 	protected final Set<IpAddress<?>> ipSet;
 	protected final int port;

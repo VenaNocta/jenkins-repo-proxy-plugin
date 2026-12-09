@@ -55,7 +55,7 @@ public class PatchedSunSslContextFactory extends SunSslContextFactory {
 	}
 
 	@Extension(ordinal = 1001)
-	public static class DescriptorImpl extends Descriptor<SslContextFactory> {
+	public static class DescriptorImpl extends Descriptor<ASslContextFactory> {
 
 		@Override
 		public String getDisplayName() {

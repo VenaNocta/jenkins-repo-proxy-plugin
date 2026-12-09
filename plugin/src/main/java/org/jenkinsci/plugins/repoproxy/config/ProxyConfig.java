@@ -24,13 +24,12 @@ import org.jenkinsci.plugins.identifieddata.api.ReferenceableByName;
 import org.kohsuke.stapler.DataBoundSetter;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
-import hudson.ExtensionPoint;
 import hudson.Util;
 import hudson.model.Describable;
 import hudson.model.Item;
 
-public abstract class ProxyConfig implements Describable<ProxyConfig>, ReferenceableByName<NamedProxyConfigRef>,
-		IdentifiedByUUID, Serializable, ExtensionPoint {
+public abstract class ProxyConfig
+		implements Describable<ProxyConfig>, ReferenceableByName<NamedProxyConfigRef>, IdentifiedByUUID, Serializable {
 
 	private static final long serialVersionUID = 1L;
 
@@ -49,7 +48,7 @@ public abstract class ProxyConfig implements Describable<ProxyConfig>, Reference
 	}
 
 	public ProxyConfig(final UUID uuid, final String name, final String description) {
-		this.uuid = IdentifierUtils.fixNull(uuid);
+		this.uuid = IdentifierUtils.nonNullOrRandom(uuid);
 		this.name = Util.fixEmptyAndTrim(name);
 		this.description = Util.fixEmptyAndTrim(description);
 	}
@@ -83,9 +82,8 @@ public abstract class ProxyConfig implements Describable<ProxyConfig>, Reference
 
 	@Override
 	public NamedProxyConfigRef toNamedRef() {
-		final NamedProxyConfigRef ref = new NamedProxyConfigRef();
+		final NamedProxyConfigRef ref = new NamedProxyConfigRef(getUuid());
 		ref.setReadonly(true);
-		ref.setUuidValue(getUuid());
 		ref.setName(getName());
 		return ref;
 	}

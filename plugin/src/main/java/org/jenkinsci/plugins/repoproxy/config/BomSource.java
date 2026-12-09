@@ -16,7 +16,6 @@
 package org.jenkinsci.plugins.repoproxy.config;
 
 import java.io.IOException;
-import java.io.Serializable;
 import java.util.Comparator;
 import java.util.UUID;
 
@@ -32,9 +31,7 @@ import hudson.model.Describable;
 import hudson.model.Run;
 import hudson.model.TaskListener;
 
-public abstract class BomSource implements Describable<BomSource>, IdentifiedByUUID, Serializable {
-
-	private static final long serialVersionUID = 1L;
+public abstract class BomSource implements Describable<BomSource>, IdentifiedByUUID {
 
 	public static final Comparator<BomSource> COMPARE_BY_NAME = //
 			new IdentifierUtils.NameComparator<BomSource>(BomSource::getName);
@@ -52,7 +49,7 @@ public abstract class BomSource implements Describable<BomSource>, IdentifiedByU
 	}
 
 	public BomSource(final UUID uuid, final String name, final String description) {
-		this.uuid = IdentifierUtils.fixNull(uuid);
+		this.uuid = IdentifierUtils.nonNullOrRandom(uuid);
 		this.name = Util.fixEmptyAndTrim(name);
 		this.description = Util.fixEmptyAndTrim(description);
 	}

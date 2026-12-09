@@ -27,7 +27,7 @@ import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
 import io.netty.handler.ssl.SslProvider;
 
-public class RefCntOpenSslContextFactory extends SslContextFactory {
+public class RefCntOpenSslContextFactory extends ASslContextFactory {
 
 	private static final long serialVersionUID = 1L;
 
@@ -49,7 +49,7 @@ public class RefCntOpenSslContextFactory extends SslContextFactory {
 
 	// TODO resolve libnetty_tcnative*.so deployment
 	// @Extension(ordinal = 99)
-	public static class DescriptorImpl extends Descriptor<SslContextFactory> {
+	public static class DescriptorImpl extends Descriptor<ASslContextFactory> {
 
 		@Override
 		public String getDisplayName() {

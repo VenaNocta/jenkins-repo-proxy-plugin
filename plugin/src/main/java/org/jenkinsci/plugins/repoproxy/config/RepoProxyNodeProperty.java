@@ -16,7 +16,7 @@
 package org.jenkinsci.plugins.repoproxy.config;
 
 import org.jenkinsci.plugins.repoproxy.config.ssl.PatchedSunSslContextFactory;
-import org.jenkinsci.plugins.repoproxy.config.ssl.SslContextFactory;
+import org.jenkinsci.plugins.repoproxy.config.ssl.ASslContextFactory;
 import org.jenkinsci.plugins.repoproxy.config.ssl.SunSslContextFactory;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.DataBoundSetter;
@@ -29,27 +29,27 @@ import hudson.slaves.NodePropertyDescriptor;
 
 public class RepoProxyNodeProperty extends NodeProperty<Node> {
 
-	private SslContextFactory sslContextFactory = null;
+	private ASslContextFactory sslContextFactory = null;
 
 	@DataBoundConstructor
 	public RepoProxyNodeProperty() {
 	}
 
-	public SslContextFactory getSslContextFactory() {
+	public ASslContextFactory getSslContextFactory() {
 		return this.sslContextFactory;
 	}
 
 	@DataBoundSetter
-	public void setSslContextFactory(final SslContextFactory sslContextFactory) {
+	public void setSslContextFactory(final ASslContextFactory sslContextFactory) {
 		this.sslContextFactory = sslContextFactory;
 	}
 
-	public static SslContextFactory getSslContextFactory(final Node node) {
+	public static ASslContextFactory getSslContextFactory(final Node node) {
 		if (node == null)
 			return null;
 		final RepoProxyNodeProperty prop = node.getNodeProperty(RepoProxyNodeProperty.class);
 		if (prop != null) {
-			final SslContextFactory value = prop.getSslContextFactory();
+			final ASslContextFactory value = prop.getSslContextFactory();
 			if (value != null)
 				return value;
 		}

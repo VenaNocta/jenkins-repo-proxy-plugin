@@ -25,12 +25,11 @@ import java.util.function.Consumer;
 
 import org.jenkinsci.plugins.repoproxy.dto.RemoteInitData;
 
-import hudson.ExtensionPoint;
 import hudson.model.Describable;
 import net.runeduniverse.lib.repo.maven.api.ArtifactValidator;
 import net.runeduniverse.lib.repo.maven.api.MetadataValidator;
 
-public abstract class ValidatorConfig implements Describable<ValidatorConfig>, Serializable, ExtensionPoint {
+public abstract class ValidatorConfig implements Describable<ValidatorConfig>, Serializable {
 
 	private static final long serialVersionUID = 1L;
 

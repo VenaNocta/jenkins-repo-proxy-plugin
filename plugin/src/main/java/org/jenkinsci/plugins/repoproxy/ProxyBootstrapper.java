@@ -31,7 +31,7 @@ import hudson.model.Action;
 import hudson.model.TaskListener;
 import jenkins.agents.ControllerToAgentFileCallable;
 
-public interface ProxyBootstrapper {
+public interface ProxyBootstrapper extends Serializable {
 
 	public default Set<UUID> getRequiredRepos() {
 		return Set.of();

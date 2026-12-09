@@ -45,6 +45,7 @@ import org.jenkinsci.plugins.repoproxy.config.RepoProxyConfiguration;
 import org.jenkinsci.plugins.repoproxy.config.RepoProxyNodeProperty;
 import org.jenkinsci.plugins.repoproxy.dto.DefaultRemoteInitData;
 import org.jenkinsci.plugins.repoproxy.dto.RemoteInitData;
+import org.jenkinsci.plugins.repoproxy.config.BomSource;
 import org.jenkinsci.plugins.repoproxy.config.BomSourceCache;
 import org.jenkinsci.plugins.repoproxy.config.BomSourceProvider;
 import org.jenkinsci.plugins.workflow.actions.WorkspaceAction;
@@ -79,8 +80,8 @@ public class RepoProxyStepExecution extends StepExecution {
 	private static final long serialVersionUID = 1L;
 	private static final Logger LOGGER = System.getLogger(RepoProxyStepExecution.class.getName());
 
-	protected final transient Map<String, ProxyBootstrapper> activeProxies = new LinkedHashMap<>();
-	protected final transient Map<UUID, UUID> activeNettyHandleCacheRefMap = new LinkedHashMap<>();
+	protected final Map<String, ProxyBootstrapper> activeProxies = new LinkedHashMap<>();
+	protected final Map<UUID, UUID> activeNettyHandleCacheRefMap = new LinkedHashMap<>();
 
 	protected final RepoProxyStep step;
 	protected final FilePath cacheFolder;
@@ -250,8 +251,11 @@ public class RepoProxyStepExecution extends StepExecution {
 			final Map<UUID, BomSourceCache> bomCacheMap = initData.getBomCache();
 			final Launcher nodeBasedLauncher = this.cacheBomFolder.createLauncher(listener);
 			for (UUID uuid : bomIds) {
-				bomCacheMap.put(uuid, BomSourceProvider.findSourceById(run, uuid)
-						.buildCache(run, nodeBasedLauncher, this.cacheBomFolder.child(uuid.toString()), listener));
+				final BomSource bomSource = BomSourceProvider.findSourceById(run, uuid);
+				if (bomSource == null)
+					continue;
+				bomCacheMap.put(uuid, bomSource.buildCache(run, nodeBasedLauncher,
+						this.cacheBomFolder.child(uuid.toString()), listener));
 			}
 		}
 
@@ -296,11 +300,14 @@ public class RepoProxyStepExecution extends StepExecution {
 			for (CauseOfInterruption exCause : flowEx.getCauses()) {
 				if (exCause instanceof ArtifactValidationInterruption error) {
 					final String purl = error.getPURL();
-					String msg = "\n[ RepoProxy ] ERROR: Invalid Artifact : " + error.getMessage();
-					if (purl != null)
-						msg = msg + "\n[ RepoProxy ] ERROR:   purl: " + purl;
+					final StringBuffer msg = new StringBuffer("\n[ RepoProxy ] ERROR: Invalid Artifact : ")
+							.append(error.getMessage());
+					if (purl != null) {
+						msg.append("\n[ RepoProxy ] ERROR:   purl: ")
+								.append(purl);
+					}
 					listener.getLogger()
-							.println(msg);
+							.println(msg.toString());
 				}
 			}
 		}
@@ -337,7 +344,8 @@ public class RepoProxyStepExecution extends StepExecution {
 	public void onResume() {
 		if (this.bodyExec.isDone())
 			return;
-		// TODO in the future try to reconnect the Proxies on the remote Computer!
+		// TODO in the future try to reconnect/respawn the Proxies on the remote
+		// Computer!
 		final StepContext context = getContext();
 		context.onFailure(new SynchronousResumeNotSupportedException(context));
 	}

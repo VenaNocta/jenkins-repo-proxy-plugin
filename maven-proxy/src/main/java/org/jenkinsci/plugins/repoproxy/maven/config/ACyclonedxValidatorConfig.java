@@ -59,6 +59,7 @@ import org.kohsuke.stapler.DataBoundSetter;
 import org.kohsuke.stapler.QueryParameter;
 import org.kohsuke.stapler.verb.POST;
 
+import edu.umd.cs.findbugs.annotations.Nullable;
 import hudson.Extension;
 import hudson.Util;
 import hudson.model.Item;
@@ -74,7 +75,7 @@ public abstract class ACyclonedxValidatorConfig extends ValidatorConfig {
 	private static final long serialVersionUID = 1L;
 	private static final Logger LOGGER = Logger.getLogger(ACyclonedxValidatorConfig.class.getName());
 
-	protected Set<IdRef> sourceIds = new LinkedHashSet<>();
+	protected final Set<IdRef> sourceIds = new LinkedHashSet<>();
 
 	protected boolean ignoreExcludedComponents = false;
 	protected boolean ignoreTestComponents = false;
@@ -99,14 +100,12 @@ public abstract class ACyclonedxValidatorConfig extends ValidatorConfig {
 
 	@DataBoundSetter
 	public void setSourceIds(final Collection<IdRef> col) {
+		this.sourceIds.clear();
 		if (col == null || col.isEmpty())
-			this.sourceIds.clear();
-		else {
-			this.sourceIds = new LinkedHashSet<>();
-			col.stream()
-					.filter(RefUUID::checkValid)
-					.forEachOrdered(this.sourceIds::add);
-		}
+			return;
+		col.stream()
+				.filter(RefUUID::checkValid)
+				.forEachOrdered(this.sourceIds::add);
 	}
 
 	@DataBoundSetter
@@ -218,9 +217,13 @@ public abstract class ACyclonedxValidatorConfig extends ValidatorConfig {
 
 		protected String filterPath = null;
 
+		public IdRef(@Nullable final UUID uuidValue) {
+			super(uuidValue);
+		}
+
 		@DataBoundConstructor
-		public IdRef() {
-			super();
+		public IdRef(@Nullable final String uuid) {
+			super(uuid);
 		}
 
 		public String getFilterPath() {
@@ -237,6 +240,11 @@ public abstract class ACyclonedxValidatorConfig extends ValidatorConfig {
 			return super.isValid()
 					&& (this.filterPath == null || !Descriptor.PROHIBITED_DOUBLE_DOT.matcher(this.filterPath)
 							.matches());
+		}
+
+		@Override
+		public int hashCode() {
+			return super.hashCode();
 		}
 
 		@Override

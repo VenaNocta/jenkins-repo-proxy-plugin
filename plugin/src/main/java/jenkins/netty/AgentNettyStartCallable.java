@@ -19,6 +19,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
 
+import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.remoting.Channel;
 import hudson.remoting.VirtualChannel;
 import io.netty.channel.group.ChannelGroup;
@@ -36,6 +37,7 @@ public abstract class AgentNettyStartCallable implements ControllerToAgentFileCa
 		this.flowNodeId = flowNodeId;
 	}
 
+	@NonNull
 	protected ChannelGroup newChannelGroup() {
 		return new DefaultChannelGroup(GlobalEventExecutor.INSTANCE);
 	}
@@ -53,8 +55,6 @@ public abstract class AgentNettyStartCallable implements ControllerToAgentFileCa
 		// NOTE: The channel may be null, usually on remote agents!
 		final VirtualChannel callbackChannel = channel != null ? channel : Channel.current();
 		final ChannelGroup group = newChannelGroup();
-		if (group == null)
-			return null;
 		final NettyServerHandle handle = AgentNettyRegistry.register(callbackChannel, this.flowNodeId, group);
 		final UUID handleId = handle.getId();
 		preloadRemoteCaches(handleId, cacheFolder);

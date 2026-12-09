@@ -40,7 +40,7 @@ import net.runeduniverse.lib.utils.common.URIBuilder;
 import static net.runeduniverse.lib.utils.common.StringUtils.stripEnd;
 import static net.runeduniverse.lib.utils.common.StringUtils.trimToNull;
 
-public abstract class RepoSourceConfig implements Describable<RepoSourceConfig>, Serializable, ExtensionPoint {
+public abstract class RepoSourceConfig implements Describable<RepoSourceConfig>, Serializable {
 
 	private static final long serialVersionUID = 1L;
 

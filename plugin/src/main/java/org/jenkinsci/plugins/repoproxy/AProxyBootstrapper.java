@@ -33,6 +33,8 @@ import net.runeduniverse.lib.utils.net.api.IpAddress;
 
 public abstract class AProxyBootstrapper implements ProxyBootstrapper {
 
+	private static final long serialVersionUID = 1L;
+
 	public static Map<Short, Set<IpAddress<?>>> groupByIpFamily(final Collection<IpAddress<?>> allIps) {
 		final Map<Short, Set<IpAddress<?>>> map = new TreeMap<>();
 		for (IpAddress<?> ip : allIps) {

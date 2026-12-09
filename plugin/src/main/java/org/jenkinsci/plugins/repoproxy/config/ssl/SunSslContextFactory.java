@@ -27,7 +27,7 @@ import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
 import io.netty.handler.ssl.SslProvider;
 
-public class SunSslContextFactory extends SslContextFactory {
+public class SunSslContextFactory extends ASslContextFactory {
 
 	private static final long serialVersionUID = 1L;
 
@@ -48,7 +48,7 @@ public class SunSslContextFactory extends SslContextFactory {
 	}
 
 	@Extension(ordinal = 1000)
-	public static class DescriptorImpl extends Descriptor<SslContextFactory> {
+	public static class DescriptorImpl extends Descriptor<ASslContextFactory> {
 
 		@Override
 		public String getDisplayName() {

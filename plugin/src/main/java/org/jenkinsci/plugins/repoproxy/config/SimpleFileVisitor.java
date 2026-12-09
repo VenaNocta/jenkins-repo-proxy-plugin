@@ -52,8 +52,8 @@ public abstract class SimpleFileVisitor implements FileVisitor<Path> {
 	@Override
 	public FileVisitResult preVisitDirectory(final Path dir, final BasicFileAttributes attrs) throws IOException {
 		// skip hidden directories like .git
-		if (dir.getFileName()
-				.toString()
+		final Path fileName = dir.getFileName();
+		if (fileName == null || fileName.toString()
 				.startsWith("."))
 			return FileVisitResult.SKIP_SUBTREE;
 		return FileVisitResult.CONTINUE;

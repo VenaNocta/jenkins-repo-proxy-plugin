@@ -19,8 +19,9 @@ import java.io.IOException;
 
 import hudson.model.Describable;
 import io.netty.handler.ssl.SslContext;
+import jenkins.netty.SslContextFactory;
 
-public abstract class SslContextFactory implements jenkins.netty.SslContextFactory, Describable<SslContextFactory> {
+public abstract class ASslContextFactory implements SslContextFactory, Describable<ASslContextFactory> {
 
 	private static final long serialVersionUID = 1L;
 

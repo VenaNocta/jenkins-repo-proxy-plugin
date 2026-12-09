@@ -47,8 +47,6 @@ import jenkins.scm.api.SCMSourceDescriptor;
 
 public class ScmBomSource extends BomSource {
 
-	private static final long serialVersionUID = 1L;
-
 	protected final String version;
 	protected final SCMSource scm;
 

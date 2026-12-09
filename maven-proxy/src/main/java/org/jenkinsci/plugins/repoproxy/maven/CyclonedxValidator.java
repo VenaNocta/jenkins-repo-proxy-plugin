@@ -18,6 +18,7 @@ package org.jenkinsci.plugins.repoproxy.maven;
 import java.io.Serializable;
 import java.util.function.Consumer;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import net.runeduniverse.lib.repo.maven.api.ArtifactData;
 import net.runeduniverse.lib.repo.maven.api.ArtifactProvider;
 import net.runeduniverse.lib.repo.maven.error.InvalidArtifactException;
@@ -25,6 +26,10 @@ import net.runeduniverse.lib.repo.maven.error.BomViolationException;
 import net.runeduniverse.lib.repo.maven.validation.cyclonedx.ComponentIndex;
 import net.runeduniverse.lib.repo.maven.validation.pgp.PublicKeyIndex;
 
+@SuppressFBWarnings(value = { "NM_SAME_SIMPLE_NAME_AS_SUPERCLASS" },
+		justification = "The official CyclonedxValidator is shadowed by design, "
+				+ "as this version is essentially identical to the official, "
+				+ "except that it routes BomViolationExceptions back to the Jenkins Controller.")
 public class CyclonedxValidator extends net.runeduniverse.lib.repo.maven.validation.cyclonedx.CyclonedxValidator {
 
 	protected final Consumer<Serializable> callback;
