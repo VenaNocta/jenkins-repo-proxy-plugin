@@ -31,7 +31,6 @@ import org.kohsuke.stapler.DataBoundSetter;
 
 import edu.umd.cs.findbugs.annotations.CheckForNull;
 import edu.umd.cs.findbugs.annotations.NonNull;
-import hudson.ExtensionPoint;
 import hudson.Util;
 import hudson.model.Describable;
 import net.runeduniverse.lib.repo.maven.proxy.api.RepositorySource;
