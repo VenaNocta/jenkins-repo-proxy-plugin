@@ -13,25 +13,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.jenkinsci.plugins.repoproxy.config.ssl;
+package jenkins.netty.config;
 
 import java.io.IOException;
+import java.io.Serializable;
 
 import hudson.model.Describable;
 import io.netty.handler.ssl.SslContext;
-import jenkins.netty.SslContextFactory;
 
-public abstract class ASslContextFactory implements SslContextFactory, Describable<ASslContextFactory> {
+// NOTE: Due to interference by bouncycastle-api you must supply custom SslContext objects!
+public interface SslContextFactory extends Serializable, Describable<SslContextFactory> {
 
-	private static final long serialVersionUID = 1L;
-
-	@Override
-	public SslContext createContextForClient() throws IOException {
+	public default SslContext createContextForClient() throws IOException {
 		return null;
 	}
 
-	@Override
-	public SslContext createContextForServer() throws IOException {
+	public default SslContext createContextForServer() throws IOException {
 		return null;
 	}
 }

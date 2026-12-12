@@ -24,7 +24,7 @@ import java.util.function.Predicate;
 import org.jenkinsci.plugins.artifact.lifecycle.config.ArtifactRepository;
 
 import io.netty.handler.ssl.SslContext;
-import jenkins.netty.SslContextFactory;
+import jenkins.netty.config.SslContextFactory;
 
 public interface RemoteInitData extends Serializable {
 

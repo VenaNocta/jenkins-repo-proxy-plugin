@@ -42,7 +42,6 @@ import org.jenkinsci.plugins.repoproxy.ProxyProvider;
 import org.jenkinsci.plugins.repoproxy.config.ProxyConfig;
 import org.jenkinsci.plugins.repoproxy.config.ProxyConfigDescriptor;
 import org.jenkinsci.plugins.repoproxy.config.RepoProxyConfiguration;
-import org.jenkinsci.plugins.repoproxy.config.RepoProxyNodeProperty;
 import org.jenkinsci.plugins.repoproxy.dto.DefaultRemoteInitData;
 import org.jenkinsci.plugins.repoproxy.dto.RemoteInitData;
 import org.jenkinsci.plugins.repoproxy.config.BomSource;
@@ -72,6 +71,7 @@ import hudson.model.TaskListener;
 import jenkins.agents.ControllerToAgentFileCallable;
 import jenkins.model.CauseOfInterruption;
 import jenkins.netty.AgentNettyStopCallable;
+import jenkins.netty.config.NettyNodeProperty;
 import jenkins.runeduniverse.utils.net.IpNetworkUtils;
 import net.runeduniverse.lib.utils.net.api.IpAddress;
 
@@ -237,7 +237,7 @@ public class RepoProxyStepExecution extends StepExecution {
 					continue;
 				repoMap.put(uuid, repo);
 			}
-			initData.setSslContextFactory(RepoProxyNodeProperty.getSslContextFactory(getContext().get(Node.class)));
+			initData.setSslContextFactory(NettyNodeProperty.getSslContextFactory(getContext().get(Node.class)));
 			// -- CredentialsData
 			final Map<String, IdCredentials> credMap = initData.getCredentialMap();
 			for (String credId : credIds) {

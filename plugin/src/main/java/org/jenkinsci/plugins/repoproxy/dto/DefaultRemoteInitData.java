@@ -32,7 +32,7 @@ import org.jenkinsci.plugins.repoproxy.config.BomSourceCache;
 import com.cloudbees.plugins.credentials.common.IdCredentials;
 
 import io.netty.handler.ssl.SslContext;
-import jenkins.netty.SslContextFactory;
+import jenkins.netty.config.SslContextFactory;
 
 public class DefaultRemoteInitData implements RemoteInitData, CredentialsData, BomCacheData {
 

@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.jenkinsci.plugins.repoproxy.config;
+package jenkins.netty.config;
 
-import org.jenkinsci.plugins.repoproxy.config.ssl.PatchedSunSslContextFactory;
-import org.jenkinsci.plugins.repoproxy.config.ssl.ASslContextFactory;
-import org.jenkinsci.plugins.repoproxy.config.ssl.SunSslContextFactory;
+import org.jenkinsci.Symbol;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.DataBoundSetter;
 
@@ -27,29 +25,29 @@ import hudson.model.Slave;
 import hudson.slaves.NodeProperty;
 import hudson.slaves.NodePropertyDescriptor;
 
-public class RepoProxyNodeProperty extends NodeProperty<Node> {
+public class NettyNodeProperty extends NodeProperty<Node> {
 
-	private ASslContextFactory sslContextFactory = null;
+	private SslContextFactory sslContextFactory = null;
 
 	@DataBoundConstructor
-	public RepoProxyNodeProperty() {
+	public NettyNodeProperty() {
 	}
 
-	public ASslContextFactory getSslContextFactory() {
+	public SslContextFactory getSslContextFactory() {
 		return this.sslContextFactory;
 	}
 
 	@DataBoundSetter
-	public void setSslContextFactory(final ASslContextFactory sslContextFactory) {
+	public void setSslContextFactory(final SslContextFactory sslContextFactory) {
 		this.sslContextFactory = sslContextFactory;
 	}
 
-	public static ASslContextFactory getSslContextFactory(final Node node) {
+	public static SslContextFactory getSslContextFactory(final Node node) {
 		if (node == null)
 			return null;
-		final RepoProxyNodeProperty prop = node.getNodeProperty(RepoProxyNodeProperty.class);
+		final NettyNodeProperty prop = node.getNodeProperty(NettyNodeProperty.class);
 		if (prop != null) {
-			final ASslContextFactory value = prop.getSslContextFactory();
+			final SslContextFactory value = prop.getSslContextFactory();
 			if (value != null)
 				return value;
 		}
@@ -62,10 +60,11 @@ public class RepoProxyNodeProperty extends NodeProperty<Node> {
 	}
 
 	@Extension
+	@Symbol("netty")
 	public static class DescriptorImpl extends NodePropertyDescriptor {
 		@Override
 		public String getDisplayName() {
-			return "Repo-Proxy Presets";
+			return "Netty Presets";
 		}
 	}
 }

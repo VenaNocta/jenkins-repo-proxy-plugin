@@ -13,12 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.jenkinsci.plugins.repoproxy.config.ssl;
+package jenkins.netty.config;
 
 import java.io.IOException;
 
 import javax.net.ssl.SSLException;
 
+import org.jenkinsci.Symbol;
 import org.kohsuke.stapler.DataBoundConstructor;
 
 import hudson.Extension;
@@ -27,7 +28,7 @@ import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
 import io.netty.handler.ssl.SslProvider;
 
-public class OpenSslContextFactory extends ASslContextFactory {
+public class OpenSslContextFactory implements SslContextFactory {
 
 	private static final long serialVersionUID = 1L;
 
@@ -47,13 +48,13 @@ public class OpenSslContextFactory extends ASslContextFactory {
 		}
 	}
 
-	// TODO resolve libnetty_tcnative*.so deployment
-	// @Extension(ordinal = 100)
-	public static class DescriptorImpl extends Descriptor<ASslContextFactory> {
+	@Extension(ordinal = 100)
+	@Symbol("OpenSSL")
+	public static class DescriptorImpl extends Descriptor<SslContextFactory> {
 
 		@Override
 		public String getDisplayName() {
-			return "OpenSSL-Context (Netty OpenSSL)";
+			return "OpenSSL-Context (Netty: OpenSSL)";
 		}
 	}
 }

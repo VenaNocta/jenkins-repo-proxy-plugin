@@ -1,0 +1,10 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form">
+	<div class="jenkins-alert jenkins-alert-warning">
+		<strong>Warning:</strong>
+		This implementation is not yet fully supported. The current
+		implementation does not yet resolve
+		<code>libnetty_tcnative*.so</code>
+		deployment.
+	</div>
+</j:jelly>

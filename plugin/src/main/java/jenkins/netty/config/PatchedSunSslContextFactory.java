@@ -13,47 +13,55 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.jenkinsci.plugins.repoproxy.config.ssl;
+package jenkins.netty.config;
 
 import java.io.IOException;
 
+import javax.net.ssl.SSLEngine;
 import javax.net.ssl.SSLException;
+import javax.net.ssl.SSLParameters;
 
+import org.jenkinsci.Symbol;
 import org.kohsuke.stapler.DataBoundConstructor;
 
 import hudson.Extension;
 import hudson.model.Descriptor;
+import io.netty.handler.ssl.DelegatingSslContext;
 import io.netty.handler.ssl.SslContext;
-import io.netty.handler.ssl.SslContextBuilder;
-import io.netty.handler.ssl.SslProvider;
 
-public class RefCntOpenSslContextFactory extends ASslContextFactory {
+public class PatchedSunSslContextFactory extends SunSslContextFactory {
 
 	private static final long serialVersionUID = 1L;
 
 	@DataBoundConstructor
-	public RefCntOpenSslContextFactory() {
+	public PatchedSunSslContextFactory() {
 	}
 
 	@Override
 	public SslContext createContextForClient() throws IOException {
 		try {
-			return SslContextBuilder.forClient()
-					.sslProvider(SslProvider.OPENSSL_REFCNT)
-					.build();
+			final SslContext base = super.createContextForClient();
+			return new DelegatingSslContext(base) {
+				@Override
+				protected void initEngine(final SSLEngine engine) {
+					final SSLParameters parameters = engine.getSSLParameters();
+					parameters.setNamedGroups(new String[] { "secp256r1", "secp384r1" });
+					engine.setSSLParameters(parameters);
+				}
+			};
 		} catch (SSLException e) {
 			e.printStackTrace();
 			throw e;
 		}
 	}
 
-	// TODO resolve libnetty_tcnative*.so deployment
-	// @Extension(ordinal = 99)
-	public static class DescriptorImpl extends Descriptor<ASslContextFactory> {
+	@Extension(ordinal = 1001)
+	@Symbol("SunSSL_Patched")
+	public static class DescriptorImpl extends Descriptor<SslContextFactory> {
 
 		@Override
 		public String getDisplayName() {
-			return "Reference Counted OpenSSL-Context (Netty RefCnt-OpenSSL)";
+			return "Sun SSL-Context (with regression patch)";
 		}
 	}
 }
