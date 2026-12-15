@@ -39,11 +39,16 @@ import org.jenkinsci.plugins.repoproxy.config.ProxyConfig;
 import org.jenkinsci.plugins.repoproxy.config.ProxyConfigDescriptor;
 import org.jenkinsci.plugins.repoproxy.dto.RemoteInitData;
 import org.jenkinsci.plugins.repoproxy.maven.ArtifactRequestTracker;
+import org.kohsuke.accmod.Restricted;
+import org.kohsuke.accmod.restrictions.NoExternalUse;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.DataBoundSetter;
+import org.kohsuke.stapler.QueryParameter;
+import org.kohsuke.stapler.verb.POST;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.Extension;
+import hudson.util.FormValidation;
 import net.runeduniverse.lib.repo.maven.api.ArtifactValidator;
 import net.runeduniverse.lib.repo.maven.api.MetadataValidator;
 import net.runeduniverse.lib.repo.maven.proxy.api.RepositorySource;
@@ -55,13 +60,21 @@ public class MvnProxyConfig extends ProxyConfig {
 	protected Map<String, RepoSourceConfig> sourceMap = new LinkedHashMap<>();
 	protected Set<ValidatorConfig> validators = new LinkedHashSet<>();
 
+	protected int port;
+
 	public MvnProxyConfig(final UUID uuid, final String name) {
 		super(uuid, name);
+		this.port = getDescriptor().defaultPort();
 	}
 
 	@DataBoundConstructor
 	public MvnProxyConfig(final String uuid, final String name) {
 		super(UUID.fromString(uuid), name);
+		this.port = getDescriptor().defaultPort();
+	}
+
+	public int getPort() {
+		return this.port;
 	}
 
 	public List<RepoSourceConfig> getSources() {
@@ -74,6 +87,14 @@ public class MvnProxyConfig extends ProxyConfig {
 		if (this.validators == null)
 			return new ArrayList<>();
 		return new ArrayList<>(this.validators);
+	}
+
+	@DataBoundSetter
+	public void setPort(final Integer port) {
+		if (port < 80 || 65535 < port)
+			this.port = getDescriptor().defaultPort();
+		else
+			this.port = port;
 	}
 
 	@DataBoundSetter
@@ -181,6 +202,11 @@ public class MvnProxyConfig extends ProxyConfig {
 				.collect(Collectors.toMap(RepositorySource::key, Function.identity()));
 	}
 
+	@Override
+	public Descriptor getDescriptor() {
+		return (Descriptor) super.getDescriptor();
+	}
+
 	@Extension
 	@Symbol("embeddedMavenProxy")
 	public static class Descriptor extends ProxyConfigDescriptor {
@@ -188,6 +214,18 @@ public class MvnProxyConfig extends ProxyConfig {
 		@Override
 		public String getDisplayName() {
 			return "Maven Repository";
+		}
+
+		public int defaultPort() {
+			return 8000;
+		}
+
+		@Restricted(NoExternalUse.class)
+		@POST
+		public FormValidation doCheckPort(@QueryParameter Integer value) {
+			if (value < 80 || 65535 < value)
+				return FormValidation.error("Invalid Port, valid range: 80 <= PORT <= 65535");
+			return FormValidation.ok();
 		}
 	}
 }

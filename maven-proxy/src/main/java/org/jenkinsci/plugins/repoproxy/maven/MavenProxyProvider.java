@@ -25,6 +25,7 @@ import org.jenkinsci.plugins.repoproxy.maven.config.MvnProxyConfig;
 import org.jenkinsci.plugins.workflow.graph.FlowNode;
 
 import hudson.Extension;
+import hudson.model.Action;
 import net.runeduniverse.lib.utils.net.api.IpAddress;
 
 @Extension
@@ -40,15 +41,29 @@ public class MavenProxyProvider implements ProxyProvider {
 			final Set<IpAddress<?>> availableIps) {
 		if (!(config instanceof MvnProxyConfig))
 			return null;
-
-		MvnProxyBootstrapper instance = flowNode.getAction(MvnProxyBootstrapper.class);
-		if (instance == null) {
-			flowNode.addAction(instance = new MvnProxyBootstrapper(availableIps, 8000));
-		} else if (!instance.canSupport(refKey, availableIps, 8000))
-			return null;
-
-		instance.addRepoInstance(refKey, (MvnProxyConfig) config);
-
+		final MvnProxyConfig mvnConfig = (MvnProxyConfig) config;
+		final Integer port = mvnConfig.getPort();
+		// check for port collisions
+		for (Action action : flowNode.getActions()) {
+			if (action instanceof ProxyBootstrapper bootstrap) {
+				if (bootstrap.getPorts()
+						.stream()
+						.anyMatch(port::equals)) {
+					// port collision
+					if (bootstrap instanceof MvnProxyBootstrapper instance) {
+						if (instance.canSupport(refKey, availableIps, mvnConfig.getPort())) {
+							instance.addRepoInstance(refKey, mvnConfig);
+							return instance;
+						}
+					}
+					// if collision can not be absorbed -> it fails
+					return null;
+				}
+			}
+		}
+		// no collision -> create new instance
+		final MvnProxyBootstrapper instance = new MvnProxyBootstrapper(availableIps, mvnConfig.getPort());
+		flowNode.addAction(instance);
 		return instance;
 	}
 }

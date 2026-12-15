@@ -33,6 +33,8 @@ import jenkins.agents.ControllerToAgentFileCallable;
 
 public interface ProxyBootstrapper extends Serializable {
 
+	public Set<Integer> getPorts();
+
 	public default Set<UUID> getRequiredRepos() {
 		return Set.of();
 	}

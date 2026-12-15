@@ -65,6 +65,11 @@ public class MvnProxyBootstrapper extends AProxyBootstrapper implements Action {
 		this.port = port;
 	}
 
+	@Override
+	public Set<Integer> getPorts() {
+		return Set.of(this.port);
+	}
+
 	public boolean canSupport(final String refId, final Set<IpAddress<?>> ipSet, final int port) {
 		if (this.instConfigs.containsKey(refId))
 			return false;

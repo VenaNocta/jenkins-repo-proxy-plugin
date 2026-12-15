@@ -3,6 +3,10 @@
 	xmlns:l="/lib/layout" xmlns:st="jelly:stapler">
 	<st:include page="uuid-and-description"
 		class="${descriptor.clazz}" />
+	<f:entry title="HTTP Port" field="port">
+		<f:number min="80" max="65535" step="1"
+			default="${descriptor.defaultPort()}" />
+	</f:entry>
 	<f:entry title="${%Repository Sources}">
 		<f:repeatableHeteroProperty field="sources"
 			hasHeader="true" />
