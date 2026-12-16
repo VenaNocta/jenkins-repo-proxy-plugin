@@ -37,8 +37,8 @@ public class MavenProxyProvider implements ProxyProvider {
 	}
 
 	@Override
-	public ProxyBootstrapper createBootstrapper(final FlowNode flowNode, final String refKey, final ProxyConfig config,
-			final Set<IpAddress<?>> availableIps) {
+	public MvnProxyBootstrapper createBootstrapper(final FlowNode flowNode, final String refKey,
+			final ProxyConfig config, final Set<IpAddress<?>> availableIps) {
 		if (!(config instanceof MvnProxyConfig))
 			return null;
 		final MvnProxyConfig mvnConfig = (MvnProxyConfig) config;
@@ -46,15 +46,12 @@ public class MavenProxyProvider implements ProxyProvider {
 		// check for port collisions
 		for (Action action : flowNode.getActions()) {
 			if (action instanceof ProxyBootstrapper bootstrap) {
-				if (bootstrap.getPorts()
-						.stream()
-						.anyMatch(port::equals)) {
+				if (bootstrap.detectCollision(availableIps, Set.of(port))) {
 					// port collision
-					if (bootstrap instanceof MvnProxyBootstrapper instance) {
-						if (instance.canSupport(refKey, availableIps, mvnConfig.getPort())) {
-							instance.addRepoInstance(refKey, mvnConfig);
-							return instance;
-						}
+					if (bootstrap instanceof MvnProxyBootstrapper instance
+							&& instance.canSupport(refKey, availableIps, port)) {
+						instance.addRepoInstance(refKey, mvnConfig);
+						return instance;
 					}
 					// if collision can not be absorbed -> it fails
 					return null;
@@ -62,7 +59,8 @@ public class MavenProxyProvider implements ProxyProvider {
 			}
 		}
 		// no collision -> create new instance
-		final MvnProxyBootstrapper instance = new MvnProxyBootstrapper(availableIps, mvnConfig.getPort());
+		final MvnProxyBootstrapper instance = new MvnProxyBootstrapper(availableIps, port);
+		instance.addRepoInstance(refKey, mvnConfig);
 		flowNode.addAction(instance);
 		return instance;
 	}

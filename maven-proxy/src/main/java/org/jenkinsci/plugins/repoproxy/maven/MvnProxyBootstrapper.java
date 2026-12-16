@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.net.InetAddress;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -63,6 +64,11 @@ public class MvnProxyBootstrapper extends AProxyBootstrapper implements Action {
 		this.instConfigs = instanceConfigs;
 		this.ipSet = ipSet;
 		this.port = port;
+	}
+
+	@Override
+	public Set<IpAddress<?>> getIps() {
+		return Collections.unmodifiableSet(this.ipSet);
 	}
 
 	@Override

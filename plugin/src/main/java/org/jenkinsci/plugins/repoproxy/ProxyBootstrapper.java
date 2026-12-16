@@ -27,13 +27,28 @@ import org.jenkinsci.plugins.repoproxy.dto.CredentialsData;
 import org.jenkinsci.plugins.repoproxy.dto.RemoteInitData;
 import org.jenkinsci.plugins.workflow.steps.StepContext;
 
+import edu.umd.cs.findbugs.annotations.NonNull;
 import hudson.model.Action;
 import hudson.model.TaskListener;
 import jenkins.agents.ControllerToAgentFileCallable;
+import net.runeduniverse.lib.utils.net.api.IpAddress;
 
 public interface ProxyBootstrapper extends Serializable {
 
+	public Set<IpAddress<?>> getIps();
+
 	public Set<Integer> getPorts();
+
+	public default boolean detectCollision(@NonNull final Set<IpAddress<?>> ips, final Set<Integer> ports) {
+		return getIps().stream()
+				.anyMatch(ips::contains)
+				&& getPorts().stream()
+						.anyMatch(ports::contains);
+	}
+
+	public default boolean detectCollision(@NonNull final ProxyBootstrapper other) {
+		return detectCollision(other.getIps(), other.getPorts());
+	}
 
 	public default Set<UUID> getRequiredRepos() {
 		return Set.of();

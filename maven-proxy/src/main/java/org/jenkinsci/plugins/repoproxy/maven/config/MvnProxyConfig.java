@@ -91,7 +91,7 @@ public class MvnProxyConfig extends ProxyConfig {
 
 	@DataBoundSetter
 	public void setPort(final Integer port) {
-		if (port < 80 || 65535 < port)
+		if (port == null || port < 80 || 65535 < port)
 			this.port = getDescriptor().defaultPort();
 		else
 			this.port = port;
