@@ -1,3 +1,15 @@
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form">
+	<div class="jenkins-alert jenkins-alert-warning">
+		<strong>Warning:</strong>
+		We are aware of SSL-Context issues on remote agent nodes caused by a
+		regression introduced through the
+		<code>bouncycastle-api</code>
+		plugin.
+		If you do run into an unexpected
+		<code>ClassCastException</code>
+		when using Netty with SSL on a remote agent node, we advice you to use
+		the patched SSL-Context:
+		<strong>Sun SSL-Context (with regression patch)</strong>
+	</div>
 </j:jelly>
