@@ -106,10 +106,5 @@ public class RepoProxyStep extends Step implements Serializable {
 		public boolean takesImplicitBlockArgument() {
 			return true;
 		}
-
-		@Override
-		public boolean isAdvanced() {
-			return true;
-		}
 	}
 }

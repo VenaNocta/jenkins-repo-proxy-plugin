@@ -35,6 +35,7 @@ import org.jenkinsci.plugins.artifact.lifecycle.config.ArtifactRepository;
 import org.jenkinsci.plugins.artifact.lifecycle.config.GlobalRepositoryIndex;
 import org.jenkinsci.plugins.isolationctx.IsolationContext;
 import org.jenkinsci.plugins.isolationctx.utils.WorkflowUtil;
+import org.jenkinsci.plugins.isolationctx.dto.net.DefaultNetInterface;
 import org.jenkinsci.plugins.isolationctx.dto.net.NetInterface;
 import org.jenkinsci.plugins.isolationctx.dto.IsolationContextAction;
 import org.jenkinsci.plugins.repoproxy.ProxyBootstrapper;
@@ -72,7 +73,10 @@ import jenkins.agents.ControllerToAgentFileCallable;
 import jenkins.model.CauseOfInterruption;
 import jenkins.netty.AgentNettyStopCallable;
 import jenkins.netty.config.NettyNodeProperty;
+import jenkins.runeduniverse.utils.logging.TreeStyle;
 import jenkins.runeduniverse.utils.net.IpNetworkUtils;
+import net.runeduniverse.lib.utils.logging.log.DefaultCompoundTree;
+import net.runeduniverse.lib.utils.logging.log.api.CompoundTree;
 import net.runeduniverse.lib.utils.net.api.IpAddress;
 
 public class RepoProxyStepExecution extends StepExecution {
@@ -86,8 +90,6 @@ public class RepoProxyStepExecution extends StepExecution {
 	protected final RepoProxyStep step;
 	protected final FilePath cacheFolder;
 	protected final FilePath cacheBomFolder;
-
-	protected transient NetInterface iface;
 
 	protected transient WorkspaceAction _ws = null;
 
@@ -144,12 +146,15 @@ public class RepoProxyStepExecution extends StepExecution {
 		final PrintStream log = listener.getLogger();
 
 		final IsolationContext isoContext = getIsolationContext();
-		if (isoContext == null)
-			throw new RuntimeException("IsolationContext unavailable!");
-
-		final NetInterface iface = this.iface = isoContext.connectNetInterface();
-		if (iface == null)
-			throw new AbortException("Failed to connect the Proxy to the IsolationContext!");
+		final NetInterface iface;
+		if (isoContext == null) {
+			log.println("[RepoProxy][NOTE] Isolation-Context unavailable, falling back to Host-Context!");
+			iface = DefaultNetInterface.createLoopback(null, true, false);
+		} else {
+			iface = isoContext.connectNetInterface();
+			if (iface == null)
+				throw new AbortException("Failed to connect the Proxy to the IsolationContext!");
+		}
 
 		final Map<String, String> proxyEnv = new LinkedHashMap<>();
 		final Set<IpAddress<?>> proxyIps = Arrays.asList(iface.getHostAddressV4(), iface.getHostAddressV6())
@@ -158,7 +163,7 @@ public class RepoProxyStepExecution extends StepExecution {
 				.filter(Objects::nonNull)
 				.collect(Collectors.toSet());
 		if (proxyIps.isEmpty()) {
-			log.println("[ RepoProxy ] NOTICE: No Proxy IPs are available! Proxy Startup skipped!");
+			log.println("[RepoProxy][NOTE] No Proxy IPs are available! Proxy Startup skipped!");
 		} else {
 			final Map<String, ProxyConfig> configs = new LinkedHashMap<>();
 			for (Entry<String, String> entry : this.step.getRequestedRepos()
@@ -167,7 +172,7 @@ public class RepoProxyStepExecution extends StepExecution {
 				final String refKey = entry.getValue();
 
 				if (configs.containsKey(refKey)) {
-					log.println("[ RepoProxy ] Proxy skipped, RefKey already exists! Name: " + configKey + " | RefKey: "
+					log.println("[RepoProxy] Proxy skipped, RefKey already exists! Name: " + configKey + " | RefKey: "
 							+ refKey);
 					continue;
 				}
@@ -175,7 +180,7 @@ public class RepoProxyStepExecution extends StepExecution {
 				final ProxyConfig config = RepoProxyConfiguration.getResolver()
 						.findEntryByName(run.getParent(), configKey);
 				if (config == null)
-					log.println("[ RepoProxy ] Proxy unavailable! Name: " + configKey);
+					log.println("[RepoProxy] Proxy unavailable! Name: " + configKey);
 				else
 					configs.put(refKey, config);
 			}
@@ -204,21 +209,25 @@ public class RepoProxyStepExecution extends StepExecution {
 		final Set<UUID> repoIds = new LinkedHashSet<>();
 		final Set<String> credIds = new LinkedHashSet<>();
 
+		final CompoundTree proxyTrace = new DefaultCompoundTree( //
+				"Following Proxy Instances are provided:", TreeStyle.SLIM);
 		for (Entry<String, ProxyConfig> entry : configs.entrySet()) {
 			final String refKey = entry.getKey();
 			final ProxyConfig config = entry.getValue();
 			final ProxyProvider provider = findProvider(config.getDescriptor());
+			final UUID uuid = config.getUuid();
 			if (provider == null) {
-				log.println("[ RepoProxy ] Proxy unsupported! ID: " + config.getUuid());
+				log.println("[RepoProxy] Proxy unsupported! ID: " + uuid);
 				continue;
 			}
 
 			final ProxyBootstrapper bootstrapper = provider.createBootstrapper(flowNode, refKey, config, ips);
 			if (bootstrapper == null) {
-				log.println("[ RepoProxy ] Proxy Configuration failed! ID: " + config.getUuid());
+				log.println("[RepoProxy] Proxy Configuration failed! ID: " + uuid);
 				continue;
 			}
 
+			proxyTrace.append(uuid.toString(), refKey);
 			this.activeProxies.put(refKey, bootstrapper);
 			bomIds.addAll(bootstrapper.getRequiredBoms());
 			repoIds.addAll(bootstrapper.getRequiredRepos());
@@ -276,6 +285,9 @@ public class RepoProxyStepExecution extends StepExecution {
 					bootstrap.serverStartCallable(iface, context, proxyEnv, remoteInitData, listener);
 			this.activeNettyHandleCacheRefMap.put(dir.act(callable), cacheRef);
 		}
+		proxyTrace.toText("[RepoProxy] ")
+				.stream()
+				.forEachOrdered(log::println);
 	}
 
 	protected ProxyProvider findProvider(final ProxyConfigDescriptor configDescriptor) {
@@ -300,10 +312,10 @@ public class RepoProxyStepExecution extends StepExecution {
 			for (CauseOfInterruption exCause : flowEx.getCauses()) {
 				if (exCause instanceof ArtifactValidationInterruption error) {
 					final String purl = error.getPURL();
-					final StringBuffer msg = new StringBuffer("\n[ RepoProxy ] ERROR: Invalid Artifact : ")
+					final StringBuffer msg = new StringBuffer("\n[RepoProxy][ERROR] Invalid Artifact : ")
 							.append(error.getMessage());
 					if (purl != null) {
-						msg.append("\n[ RepoProxy ] ERROR:   purl: ")
+						msg.append("\n[RepoProxy][ERROR]   purl: ")
 								.append(purl);
 					}
 					listener.getLogger()
